@@ -1,8 +1,10 @@
 import { createContext, useContext, useState } from 'react';
-import Dashboard   from './pages/Dashboard';
-import Buildings   from './pages/Buildings';
+import Dashboard      from './pages/Dashboard';
+import Buildings      from './pages/Buildings';
 import BuildingDetail from './pages/BuildingDetail';
-import Marketplace from './pages/Marketplace';
+import Marketplace    from './pages/Marketplace';
+import InsurancePortal    from './insurance/InsurancePortal';
+import CivilDefensePortal from './civil-defense/CivilDefensePortal';
 
 /* ─ Context ─────────────────────────────────────────────────────────── */
 export const AppCtx = createContext(null);
@@ -50,8 +52,15 @@ const PAGE_TITLES = {
 };
 
 /* ─ App ──────────────────────────────────────────────────────────────── */
+const PORTAL_DOTS = [
+  { id: 'commercial',  label: 'Commercial',   c: '#1b4f72' },
+  { id: 'insurance',   label: 'Insurance',    c: '#0F1F3D' },
+  { id: 'cd',          label: 'Civil Defense', c: '#991B1B' },
+];
+
 export default function App() {
   const [lang, setLang]           = useState('en');
+  const [portal, setPortal]       = useState('commercial');
   const [page, setPage]           = useState('dashboard');
   const [buildingId, setBuildingId] = useState(null);
 
@@ -64,6 +73,9 @@ export default function App() {
   };
 
   const activeNavId = page === 'building-detail' ? 'buildings' : page;
+
+  if (portal === 'insurance') return <InsurancePortal lang={lang} setLang={setLang} setPortal={setPortal} />;
+  if (portal === 'cd')        return <CivilDefensePortal lang={lang} setLang={setLang} setPortal={setPortal} />;
 
   return (
     <AppCtx.Provider value={{ lang, t, navigate, buildingId }}>
@@ -90,6 +102,26 @@ export default function App() {
                 {t({ en: 'Saqr Platform', ar: 'منظومة صقر' })}
               </div>
             </div>
+          </div>
+
+          {/* Portal switcher */}
+          <div style={{ padding: '8px 12px 10px', borderBottom: '1px solid var(--border)' }}>
+            <div style={{ fontSize: 10, fontWeight: 600, color: 'var(--text3)', letterSpacing: '0.06em', textTransform: 'uppercase', padding: '2px 4px 6px' }}>
+              Portals
+            </div>
+            {PORTAL_DOTS.map(p => (
+              <button key={p.id} onClick={() => setPortal(p.id)} style={{
+                display: 'flex', alignItems: 'center', gap: 7,
+                width: '100%', padding: '4px 8px', borderRadius: 6,
+                border: 'none', background: 'transparent', cursor: 'pointer',
+                fontSize: 11, fontWeight: p.id === 'commercial' ? 700 : 500,
+                color: p.id === 'commercial' ? p.c : 'var(--text3)',
+                textAlign: isRTL ? 'right' : 'left',
+              }}>
+                <span style={{ width: 6, height: 6, borderRadius: '50%', background: p.c, flexShrink: 0 }} />
+                {p.label}
+              </button>
+            ))}
           </div>
 
           {/* Nav */}
